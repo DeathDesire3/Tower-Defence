@@ -446,6 +446,22 @@
     };
     $("btnSound").innerHTML = prefs.sound ? "&#128266;" : "&#128263;";
     $("btnMenu").onclick = function () { showMenu(true); };
+    // fullscreen (Android/desktop; iPhone Safari has no page fullscreen, use Add to Home Screen)
+    var root = document.documentElement;
+    var canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+    var standalone = window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone;
+    if (!canFull || standalone) $("btnFull").classList.add("hidden");
+    function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    $("btnFull").onclick = function () {
+      if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      var p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: "hide" });
+      if (p && p.then) p.then(function () {
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+      }).catch(function () { toast("Fullscreen not allowed here"); });
+    };
+    function onFull() { $("btnFull").classList.toggle("on", isFull()); setTimeout(fit, 150); }
+    document.addEventListener("fullscreenchange", onFull);
+    document.addEventListener("webkitfullscreenchange", onFull);
     $("btnStart").onclick = function () { audio(); hideMenu(); newGame(menuChoice.map, menuChoice.diff, null); };
     document.addEventListener("keydown", function (e) {
       if (!game || !$("menu").classList.contains("hidden")) return;
