@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1a1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Pixel-art tower defence: zombies, demons and the Demonic Brute Titan Death Reaper.">
+  <title>Tower Defence</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="stat" id="stLives" title="Lives"><span class="ico ico-heart"></span><b id="lives">0</b></div>
+      <div class="stat" id="stCash" title="Cash"><span class="ico ico-coin"></span><b id="cash">0</b></div>
+      <div class="stat wave" title="Wave">W <b id="wave">0</b><span class="dim">/<span id="waves">0</span></span></div>
+      <div class="spacer"></div>
+      <button id="btnSpeed" class="hbtn" title="Game speed (F)">1x</button>
+      <button id="btnPause" class="hbtn" title="Pause (P)">II</button>
+      <button id="btnSound" class="hbtn" title="Sound on/off">&#128263;</button>
+      <button id="btnMenu" class="hbtn" title="Menu">&#9776;</button>
+    </header>
+    <main>
+      <div id="stage">
+        <canvas id="cv" aria-label="Game board"></canvas>
+        <div id="banner"></div>
+        <div id="toast"></div>
+        <div id="pauseNote" class="hidden">PAUSED</div>
+      </div>
+      <aside id="panel">
+        <div id="shop"></div>
+        <div id="info"></div>
+        <div id="rotateHint">Tip: turn your phone sideways for a bigger map.</div>
+        <div id="waveBar">
+          <button id="btnWave" class="big">&#9654; Start wave 1</button>
+          <label class="auto" title="Start the next wave automatically"><input type="checkbox" id="chkAuto"> Auto</label>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="card">
+      <h1>TOWER DEFENCE</h1>
+      <p class="sub">Zombies. Demons. One very large reaper.</p>
+      <div id="continueBox"></div>
+      <h2>Map</h2>
+      <div id="mapList" class="choices maps"></div>
+      <h2>Difficulty</h2>
+      <div id="diffList" class="choices"></div>
+      <button id="btnStart" class="big go">Start game</button>
+      <details class="help">
+        <summary>How to play</summary>
+        <ul>
+          <li>Tap a tower in the shop, then tap a grass tile. Tap again to confirm (on a computer, just click).</li>
+          <li>Tap a tower on the map to upgrade it. Every tower has <b class="ta">two paths</b> up to tier 5.
+              Only one path can go past tier 2, so builds are 5-2 or 2-5.</li>
+          <li><b>Soldier</b> shoots fast. <b>Cannon</b> blasts groups. <b>Warrior</b> cleaves up close.
+              <b>Glue Man</b> slows everything (and his acid path melts armor).</li>
+          <li>Armored enemies shrug off weak hits: use pierce, explosions, acid or crits.</li>
+          <li>The <b>Demonic Brute Titan Death Reaper</b> throws fireballs that knock towers out for 3 seconds,
+              summons demons and gets angrier at half health. The Archangel upgrade blocks fireballs.</li>
+          <li>The game saves after every wave. Shortcuts: 1-4 towers, Space next wave, F speed, P pause, Esc cancel.</li>
+        </ul>
+      </details>
+      <p class="credit">Pixel art made in Aseprite.</p>
+    </div>
+  </div>
+
+  <div id="endScreen" class="overlay hidden"><div class="card" id="endCard"></div></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
