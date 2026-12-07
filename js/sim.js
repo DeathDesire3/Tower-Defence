@@ -119,6 +119,7 @@ Game.prototype.placeTower = function (type, tx, ty, free) {
   var t = { id: this.nextId++, type: type, tx: tx, ty: ty, x: tx * TILE + 8, y: ty * TILE + 8,
             a: 0, b: 0, spent: cost, mode: "first", cd: 0, flash: 0, face: 1, stunT: 0, smiteT: 0, dealt: 0, kills: 0 };
   t.s = towerStats(type, 0, 0);
+  if (TOWERS[type].farm) { t.applesLeft = 0; t.appleT = 0; t.earned = 0; }
   this.towers.push(t);
   this.fx.push({ kind: "puff", x: t.x, y: t.y + 4, t: 0, dur: 0.35 });
   return t;
@@ -157,6 +158,10 @@ Game.prototype.startWave = function () {
   this.queue = W.spawns.slice();
   this.waveT = 0;
   this.waveActive = true;
+  this.farmCash = 0;
+  this.towers.forEach(function (t) {
+    if (TOWERS[t.type].farm) { t.applesLeft = Math.round(t.s.apples); t.appleT = 0.8 + Math.random() * 1.5; }
+  });
   this.events.push({ type: "waveStart", wave: this.wave, label: W.label });
   return true;
 };
@@ -340,6 +345,20 @@ Game.prototype.bossThink = function (e, dt) {
   }
 };
 
+Game.prototype.dropApple = function (t, quiet) {
+  var golden = Math.random() < t.s.golden;
+  var val = Math.round(t.s.appleVal * (golden ? 5 : 1) * this.diff.reward);
+  this.cash += val;
+  this.farmCash = (this.farmCash || 0) + val;
+  t.earned += val;
+  t.applesLeft--;
+  t.flash = 0.3;
+  if (!quiet) {
+    this.fx.push({ kind: "apple", x: t.x + (Math.random() - 0.5) * 8, y: t.y - 4, t: 0, dur: 0.9, golden: golden, val: val });
+    this.events.push({ type: "sfx", name: golden ? "gold" : "coin" });
+  }
+};
+
 Game.prototype.towerShielded = function (tw) {
   for (var i = 0; i < this.towers.length; i++) {
     var o = this.towers[i];
@@ -380,6 +399,13 @@ Game.prototype.update = function (dt) {
     var t = this.towers[i];
     t.flash = Math.max(0, t.flash - dt);
     if (t.stunT > 0) { t.stunT -= dt; continue; }
+    if (t.s.proj === "farm") {
+      if (this.waveActive && t.applesLeft > 0) {
+        t.appleT -= dt;
+        if (t.appleT <= 0) { this.dropApple(t); t.appleT = 2.2; }
+      }
+      continue;
+    }
     if (t.s.smite) {
       t.smiteT += dt;
       if (t.smiteT >= t.s.smite.every && this.smite(t)) t.smiteT = 0;
@@ -474,8 +500,16 @@ Game.prototype.update = function (dt) {
   if (this.waveActive && !this.queue.length && !this.enemies.length) {
     this.waveActive = false;
     var bonus = Math.round((100 + this.wave * 10) * this.diff.reward);
+    var self2 = this, farms = this.towers.filter(function (t) { return t.s.proj === "farm"; });
+    farms.forEach(function (t) { while (t.applesLeft > 0) self2.dropApple(t, true); });
     this.cash += bonus;
-    this.events.push({ type: "waveEnd", wave: this.wave, bonus: bonus });
+    var interest = 0, cashNow = this.cash;
+    farms.forEach(function (t) {
+      if (t.s.interest) { var g = Math.min(t.s.interestCap, Math.floor(cashNow * t.s.interest)); interest += g; t.earned += g; }
+      if (t.s.lifeRegen) self2.lives += t.s.lifeRegen;
+    });
+    this.cash += interest;
+    this.events.push({ type: "waveEnd", wave: this.wave, bonus: bonus, farm: this.farmCash + interest });
     if (this.wave >= this.diff.waves) {
       this.over = true; this.won = true;
       this.events.push({ type: "win" });
@@ -493,7 +527,7 @@ Game.prototype.update = function (dt) {
 Game.prototype.serialize = function () {
   return { v: 1, map: this.mapIdx, diff: this.diffKey, wave: this.wave, cash: this.cash, lives: this.lives,
     auto: this.autoWave, stats: this.stats,
-    towers: this.towers.map(function (t) { return { type: t.type, tx: t.tx, ty: t.ty, a: t.a, b: t.b, spent: t.spent, mode: t.mode, dealt: Math.round(t.dealt), kills: t.kills }; }) };
+    towers: this.towers.map(function (t) { return { type: t.type, tx: t.tx, ty: t.ty, a: t.a, b: t.b, spent: t.spent, mode: t.mode, dealt: Math.round(t.dealt), kills: t.kills, earned: t.earned || 0 }; }) };
 };
 Game.prototype.load = function (s) {
   this.wave = s.wave; this.cash = s.cash; this.lives = s.lives; this.autoWave = !!s.auto;
@@ -503,6 +537,7 @@ Game.prototype.load = function (s) {
     var t = self.placeTower(d.type, d.tx, d.ty, true);
     if (!t) return;
     t.a = d.a; t.b = d.b; t.spent = d.spent; t.mode = d.mode || "first"; t.dealt = d.dealt || 0; t.kills = d.kills || 0;
+    if (TOWERS[t.type].farm) t.earned = d.earned || 0;
     t.s = towerStats(t.type, t.a, t.b);
   });
   this.fx = [];

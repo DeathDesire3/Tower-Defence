@@ -64,6 +64,8 @@
       case "fireball": tone("sawtooth", 260, 80, 0.35, 0.05); break;
       case "leak": tone("square", 220, 90, 0.25, 0.05); break;
       case "place": tone("triangle", 400, 600, 0.1, 0.05); break;
+      case "coin": tone("square", 1100, 1700, 0.07, 0.025); break;
+      case "gold": tone("triangle", 1300, 2100, 0.12, 0.05); tone("triangle", 1700, 2600, 0.12, 0.04, 0.07); break;
       case "upgrade": tone("triangle", 500, 700, 0.1, 0.05); tone("triangle", 750, 1000, 0.12, 0.05, 0.08); break;
       case "wave": tone("triangle", 392, 392, 0.1, 0.05); tone("triangle", 523, 523, 0.14, 0.05, 0.1); break;
       case "roar": tone("sawtooth", 110, 45, 1.2, 0.09); noise(1.0, 0.08, 300); break;
@@ -171,17 +173,25 @@
       return;
     }
     var ia = game.upgradeInfo(t, 0), ib = game.upgradeInfo(t, 1);
-    var key2 = [t.id, t.a, t.b, t.mode, ia.ok, ib.ok, game.cash >= (ia.cost || 0), Math.floor(t.dealt / 500), t.kills].join("|");
+    var key2 = [t.id, t.a, t.b, t.mode, ia.ok, ib.ok, game.cash >= (ia.cost || 0), Math.floor(t.dealt / 500), t.kills, Math.floor((t.earned || 0) / 50)].join("|");
     if (key2 === infoKey) return; infoKey = key2;
-    var Tt = TOWERS[t.type], s = t.s;
-    var stats = "DMG <b>" + fmt(s.dmg) + "</b> · RATE <b>" + s.rate.toFixed(1) + "/s</b> · RANGE <b>" + Math.round(s.range) + "</b>";
-    if (s.splash) stats += " · BLAST <b>" + Math.round(s.splash) + "</b>";
-    if (s.slow) stats += " · SLOW <b>" + Math.round(s.slow * 100) + "%</b>";
-    if (s.pierce) stats += " · PIERCE <b>" + s.pierce + "</b>";
-    stats += "<br>Damage dealt <b>" + fmt(t.dealt) + "</b> · Kills <b>" + t.kills + "</b>";
+    var Tt = TOWERS[t.type], s = t.s, stats;
+    if (Tt.farm) {
+      stats = "APPLES <b>" + Math.round(s.apples) + "/wave</b> · <b>$" + Math.round(s.appleVal * game.diff.reward) + "</b> each";
+      if (s.golden) stats += " · GOLDEN <b>" + Math.round(s.golden * 100) + "%</b>";
+      if (s.interest) stats += " · INTEREST <b>" + Math.round(s.interest * 100) + "%</b> (max $" + s.interestCap + ")";
+      if (s.lifeRegen) stats += " · <b>+" + s.lifeRegen + " lives</b>/wave";
+      stats += "<br>Earned <b>$" + fmt(t.earned || 0) + "</b>";
+    } else {
+      stats = "DMG <b>" + fmt(s.dmg) + "</b> · RATE <b>" + s.rate.toFixed(1) + "/s</b> · RANGE <b>" + Math.round(s.range) + "</b>";
+      if (s.splash) stats += " · BLAST <b>" + Math.round(s.splash) + "</b>";
+      if (s.slow) stats += " · SLOW <b>" + Math.round(s.slow * 100) + "%</b>";
+      if (s.pierce) stats += " · PIERCE <b>" + s.pierce + "</b>";
+      stats += "<br>Damage dealt <b>" + fmt(t.dealt) + "</b> · Kills <b>" + t.kills + "</b>";
+    }
     var html = "<div class='tinfo'><div class='thead'><span id='tIcon'></span><div class='grow'><div class='tname'>" + Tt.name +
-      "</div><div class='ttier'>" + t.a + "-" + t.b + "</div></div><button class='btn' id='btnMode' title='Targeting'>" +
-      ({ first: "First", last: "Last", strong: "Strong", close: "Close" })[t.mode] + "</button></div>" +
+      "</div><div class='ttier'>" + t.a + "-" + t.b + "</div></div>" + (Tt.farm ? "" : "<button class='btn' id='btnMode' title='Targeting'>" +
+      ({ first: "First", last: "Last", strong: "Strong", close: "Close" })[t.mode] + "</button>") + "</div>" +
       "<div class='tstats'>" + stats + "</div><div class='paths'>";
     [0, 1].forEach(function (p) {
       var info = p === 0 ? ia : ib, tier = p === 0 ? t.a : t.b, P = Tt.paths[p];
@@ -203,7 +213,7 @@
         else toast("Not enough cash");
       };
     });
-    $("btnMode").onclick = function () {
+    if ($("btnMode")) $("btnMode").onclick = function () {
       var order = ["first", "last", "strong", "close"];
       t.mode = order[(order.indexOf(t.mode) + 1) % 4]; infoKey = ""; renderInfo();
     };
@@ -301,7 +311,7 @@
           var st = $("stLives"); st.classList.add("flash"); setTimeout(function () { st.classList.remove("flash"); }, 300);
           break;
         case "waveEnd":
-          toast("Wave " + e.wave + " cleared  +$" + e.bonus);
+          toast("Wave " + e.wave + " cleared  +$" + e.bonus + (e.farm ? "  \uD83C\uDF4E +$" + e.farm : ""));
           if (!game.over) store.set(SAVE_KEY, game.serialize());
           break;
         case "win": endGame(true); break;
@@ -465,7 +475,7 @@
     $("btnStart").onclick = function () { audio(); hideMenu(); newGame(menuChoice.map, menuChoice.diff, null); };
     document.addEventListener("keydown", function (e) {
       if (!game || !$("menu").classList.contains("hidden")) return;
-      if (e.key >= "1" && e.key <= "4") startPlacing(TOWER_ORDER[+e.key - 1]);
+      if (e.key >= "1" && e.key <= "5") startPlacing(TOWER_ORDER[+e.key - 1]);
       else if (e.key === "Escape") { cancelPlacing(); ui.selected = null; infoKey = ""; }
       else if (e.key === " ") { e.preventDefault(); game.startWave(); }
       else if (e.key === "f" || e.key === "F") $("btnSpeed").click();

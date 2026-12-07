@@ -28,10 +28,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .spacer { flex: 1; }
 .ico {
   display: inline-block; width: 16px; height: 16px; image-rendering: pixelated;
-  background: url(assets/atlas.png) no-repeat; background-size: 512px 190px;
+  background: url(assets/atlas.png) no-repeat; background-size: 512px 224px;
 }
 .ico-coin { background-position: -376px -158px; }
 .ico-heart { background-position: -394px -158px; }
+#shop .shop-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (orientation: portrait) { #shop .shop-item:last-child:nth-child(odd) { grid-column: auto; } }
 .hbtn, .btn, .big, .upg, .card-btn {
   background: #4a3a5c; border: 2px solid var(--line); border-radius: 4px;
   box-shadow: inset -2px -2px 0 #2a1e36, inset 2px 2px 0 #6c5a80;
@@ -167,7 +169,7 @@ main { flex: 1; display: flex; min-height: 0; }
 @media (orientation: portrait) {
   main { flex-direction: column; }
   #panel { width: auto; flex: 1 1 auto; border-left: 0; border-top: 2px solid var(--line); min-height: 0; }
-  #shop { grid-template-columns: repeat(4, 1fr); }
+  #shop { grid-template-columns: repeat(5, 1fr); }
   .shop-item { font-size: 11px; padding: 4px 2px; }
   .shop-item canvas { width: 34px; height: 34px; }
   #stage { flex: 0 0 auto; padding: 4px; }

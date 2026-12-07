@@ -4,7 +4,7 @@
 var TILE = 16, COLS = 20, ROWS = 12, VIEW_W = COLS * TILE, VIEW_H = ROWS * TILE;
 
 // Sprite atlas made in Aseprite (assets/atlas.png). w/h = one frame.
-var ATLAS = {"boss":{"x":0,"y":0,"w":40,"h":40,"frames":3},"demonic_titan":{"x":121,"y":0,"w":28,"h":28,"frames":2},"brute_zombie":{"x":178,"y":0,"w":20,"h":20,"frames":2},"demonic_beast":{"x":0,"y":41,"w":20,"h":20,"frames":2},"soldier":{"x":41,"y":41,"w":16,"h":16,"frames":2},"cannon":{"x":74,"y":41,"w":16,"h":16,"frames":2},"warrior":{"x":107,"y":41,"w":16,"h":16,"frames":2},"glueman":{"x":140,"y":41,"w":16,"h":16,"frames":2},"zombie":{"x":173,"y":41,"w":16,"h":16,"frames":2},"fast_zombie":{"x":206,"y":41,"w":16,"h":16,"frames":2},"armored_zombie":{"x":0,"y":62,"w":16,"h":16,"frames":2},"imp":{"x":33,"y":62,"w":16,"h":16,"frames":2},"demon":{"x":66,"y":62,"w":16,"h":16,"frames":2},"explosion":{"x":99,"y":62,"w":16,"h":16,"frames":4},"slash":{"x":164,"y":62,"w":16,"h":16,"frames":3},"grass":{"x":0,"y":79,"w":16,"h":16,"frames":3},"path":{"x":49,"y":79,"w":16,"h":16,"frames":1},"tree":{"x":66,"y":79,"w":16,"h":16,"frames":1},"rock":{"x":83,"y":79,"w":16,"h":16,"frames":1},"bush":{"x":100,"y":79,"w":16,"h":16,"frames":1},"portal":{"x":117,"y":79,"w":16,"h":16,"frames":2},"castle":{"x":150,"y":79,"w":16,"h":16,"frames":1},"fireball":{"x":167,"y":79,"w":10,"h":10,"frames":2},"coin":{"x":188,"y":79,"w":8,"h":8,"frames":1},"heart":{"x":197,"y":79,"w":8,"h":8,"frames":1},"cannonball":{"x":206,"y":79,"w":6,"h":6,"frames":1},"glue_blob":{"x":213,"y":79,"w":6,"h":6,"frames":1},"acid_blob":{"x":220,"y":79,"w":6,"h":6,"frames":1}};
+var ATLAS = {"boss":{"x":0,"y":0,"w":40,"h":40,"frames":3},"demonic_titan":{"x":121,"y":0,"w":28,"h":28,"frames":2},"brute_zombie":{"x":178,"y":0,"w":20,"h":20,"frames":2},"demonic_beast":{"x":0,"y":41,"w":20,"h":20,"frames":2},"soldier":{"x":41,"y":41,"w":16,"h":16,"frames":2},"cannon":{"x":74,"y":41,"w":16,"h":16,"frames":2},"warrior":{"x":107,"y":41,"w":16,"h":16,"frames":2},"glueman":{"x":140,"y":41,"w":16,"h":16,"frames":2},"zombie":{"x":173,"y":41,"w":16,"h":16,"frames":2},"fast_zombie":{"x":206,"y":41,"w":16,"h":16,"frames":2},"armored_zombie":{"x":0,"y":62,"w":16,"h":16,"frames":2},"imp":{"x":33,"y":62,"w":16,"h":16,"frames":2},"demon":{"x":66,"y":62,"w":16,"h":16,"frames":2},"explosion":{"x":99,"y":62,"w":16,"h":16,"frames":4},"slash":{"x":164,"y":62,"w":16,"h":16,"frames":3},"grass":{"x":0,"y":79,"w":16,"h":16,"frames":3},"path":{"x":49,"y":79,"w":16,"h":16,"frames":1},"tree":{"x":66,"y":79,"w":16,"h":16,"frames":1},"rock":{"x":83,"y":79,"w":16,"h":16,"frames":1},"bush":{"x":100,"y":79,"w":16,"h":16,"frames":1},"portal":{"x":117,"y":79,"w":16,"h":16,"frames":2},"castle":{"x":150,"y":79,"w":16,"h":16,"frames":1},"fireball":{"x":167,"y":79,"w":10,"h":10,"frames":2},"coin":{"x":188,"y":79,"w":8,"h":8,"frames":1},"heart":{"x":197,"y":79,"w":8,"h":8,"frames":1},"cannonball":{"x":206,"y":79,"w":6,"h":6,"frames":1},"glue_blob":{"x":213,"y":79,"w":6,"h":6,"frames":1},"acid_blob":{"x":220,"y":79,"w":6,"h":6,"frames":1},"apple_farm":{"x":0,"y":96,"w":16,"h":16,"frames":2},"apple":{"x":33,"y":96,"w":8,"h":8,"frames":1},"golden_apple":{"x":42,"y":96,"w":8,"h":8,"frames":1}};
 
 // Maps: path waypoints in tile coords. First point is off-screen (spawn), last is the castle.
 var MAPS = [
@@ -108,7 +108,27 @@ var TOWERS = {
     ]
   }
 };
-var TOWER_ORDER = ["soldier", "cannon", "warrior", "glueman"];
+TOWERS.apple_farm = {
+  name: "Apple Farm", cost: 700, sprite: "apple_farm", desc: "Grows apples every wave. Apples = cash.", farm: true,
+  base: { range: 0, dmg: 0, rate: 0, pierce: 0, targets: 0, proj: "farm", apples: 4, appleVal: 18, golden: 0, interest: 0, interestCap: 0, lifeRegen: 0 },
+  paths: [
+    { name: "Orchard", ups: [
+      { name: "More Trees", cost: 300, desc: "+2 apples per wave", fx: function (s) { s.apples += 2; } },
+      { name: "Fertilizer", cost: 600, desc: "Apples worth 50% more", fx: function (s) { s.appleVal *= 1.5; } },
+      { name: "Apple Orchard", cost: 2200, desc: "+6 apples per wave", fx: function (s) { s.apples += 6; } },
+      { name: "Cider Press", cost: 6000, desc: "Apples worth x2.2", fx: function (s) { s.appleVal *= 2.2; } },
+      { name: "Apple Empire", cost: 18000, desc: "+10 apples worth x1.5, and +2 lives every wave", fx: function (s) { s.apples += 10; s.appleVal *= 1.5; s.lifeRegen = 2; } }
+    ]},
+    { name: "Market", ups: [
+      { name: "Bigger Baskets", cost: 250, desc: "Apples worth 25% more", fx: function (s) { s.appleVal *= 1.25; } },
+      { name: "Farm Stand", cost: 550, desc: "+1 apple, 10% are golden (worth x5)", fx: function (s) { s.apples += 1; s.golden = 0.1; } },
+      { name: "Golden Grove", cost: 2400, desc: "25% golden apples", fx: function (s) { s.golden = 0.25; } },
+      { name: "Apple Bank", cost: 5500, desc: "6% interest on your cash each wave (max $800)", fx: function (s) { s.interest = 0.06; s.interestCap = 800; } },
+      { name: "Apple Tycoon", cost: 16000, desc: "40% golden apples, 10% interest (max $3000)", fx: function (s) { s.golden = 0.4; s.interest = 0.1; s.interestCap = 3000; } }
+    ]}
+  ]
+};
+var TOWER_ORDER = ["soldier", "cannon", "warrior", "glueman", "apple_farm"];
 
 function canTier(a, b) { return a <= 5 && b <= 5 && !(a > 2 && b > 2); }
 

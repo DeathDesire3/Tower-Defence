@@ -6,7 +6,7 @@ A pixel-art tower defence game that runs in the browser. It works on phones (por
 
 ## The game
 
-- **4 towers**, each with **two upgrade paths, tiers 1–5**. Crosspathing works like the classics: one path can go to tier 5 and the other only to tier 2 (5-2 or 2-5).
+- **5 towers**, each with **two upgrade paths, tiers 1–5**. Crosspathing works like the classics: one path can go to tier 5 and the other only to tier 2 (5-2 or 2-5).
 
 | Tower | Path 1 | Path 2 |
 |---|---|---|
@@ -14,6 +14,7 @@ A pixel-art tower defence game that runs in the browser. It works on phones (por
 | **Cannon**: splash damage | Big Bombs → Doom Cannon (giant stunning blasts) | Firestorm → Firestorm Battery (bomblets + napalm) |
 | **Warrior**: melee cleave | Berserker → Blood God | Paladin → Archangel (holy smite, blocks boss fireballs) |
 | **Glue Man**: slows | Sticky → Glue Overlord (glues everything in range) | Corrosive → Acid Overlord (acid, armor melt, +25% damage taken) |
+| **Apple Farm**: makes cash every wave | Orchard → Apple Empire (tons of apples + 2 lives a wave) | Market → Apple Tycoon (golden apples + interest on your cash) |
 
 - **Enemies:** zombie, fast zombie, armored zombie, fire imp, brute zombie, demon, demonic beast, demonic titan.
 - **Boss:** the **Demonic Brute Titan Death Reaper**. It throws fireballs that knock towers out for 3 s, summons demons, and enrages at half health. It shows up halfway through each game and again as the final boss.
@@ -21,7 +22,7 @@ A pixel-art tower defence game that runs in the browser. It works on phones (por
 - **3 maps:** Meadow Loop, Switchback, Hell's Gate.
 - **Saves after every wave** (in the browser's localStorage), so you can stop and continue later. Best results are saved for each map and difficulty.
 - 1x / 2x / 3x speed, auto-start waves, and auto-pause when you switch tabs. Sound is off by default.
-- Keys: `1`–`4` pick a tower, `Space` starts the next wave, `F` changes speed, `P` pauses, `Esc` cancels.
+- Keys: `1`–`5` pick a tower, `Space` starts the next wave, `F` changes speed, `P` pauses, `Esc` cancels.
 - On touch screens: tap a tower in the shop, tap a tile to preview it, then tap the same tile again to build.
 
 ## Host it on GitHub Pages

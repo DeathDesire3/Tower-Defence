@@ -116,8 +116,8 @@ Renderer.prototype.draw = function (game, ui, dt) {
   this.spr(ctx, "portal", Math.floor(T * 4), game.portal.tx * TILE + 8, game.portal.ty * TILE + 8);
 
   // ranges
-  if (ui.selected) this.rangeCircle(ctx, ui.selected.x, ui.selected.y, ui.selected.s.range, "#ffffff");
-  if (ui.ghost) {
+  if (ui.selected && ui.selected.s.range) this.rangeCircle(ctx, ui.selected.x, ui.selected.y, ui.selected.s.range, "#ffffff");
+  if (ui.ghost && TOWERS[ui.ghost.type].base.range) {
     var gs = towerStats(ui.ghost.type, 0, 0);
     var ok = game.canPlace(ui.ghost.tx, ui.ghost.ty) && game.cash >= game.price(TOWERS[ui.ghost.type].cost);
     this.rangeCircle(ctx, ui.ghost.tx * TILE + 8, ui.ghost.ty * TILE + 8, gs.range, ok ? "#ffffff" : "#ff4040");
@@ -291,6 +291,16 @@ Renderer.prototype.drawFx = function (ctx, f, T) {
       ctx.strokeStyle = "rgba(255,230,120," + (1 - k) + ")"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.4 + k * 0.6), 0, Math.PI * 2); ctx.stroke();
       if (!f.done) { f.done = true; this.burst(f.x, f.y, ["#fff2a0", "#ffffff"], 18, 60, 0.5); }
+      break;
+    case "apple":
+      var ay = f.y - 14 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.6) - k * 6;
+      this.spr(ctx, f.golden ? "golden_apple" : "apple", 0, f.x, ay, { alpha: k > 0.7 ? (1 - k) / 0.3 : 1 });
+      ctx.globalAlpha = k > 0.6 ? (1 - k) / 0.4 : 1;
+      ctx.font = "bold 5px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillStyle = "#000"; ctx.fillText("+$" + f.val, f.x + 0.5, ay - 4.5);
+      ctx.fillStyle = f.golden ? "#fff2a0" : "#ffd04a"; ctx.fillText("+$" + f.val, f.x, ay - 5);
+      ctx.globalAlpha = 1;
+      if (f.golden && !f.done) { f.done = true; this.burst(f.x, ay, ["#fff2a0", "#f2c23a"], 8, 30, 0.4); }
       break;
     case "shield":
       ctx.strokeStyle = "rgba(140,210,255," + (1 - k) + ")"; ctx.lineWidth = 1.5;
